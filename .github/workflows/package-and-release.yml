@@ -1,0 +1,250 @@
+name: Package and Release VS Code Extension
+
+on:
+  # Trigger on pushes to main branch (for artifact creation)
+  push:
+    branches: [ main ]
+  
+  # Trigger on tag pushes (for releases)
+  push:
+    tags: [ 'v*' ]
+  
+  # Manual workflow dispatch for testing
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Create a release (even without tag)'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  # Extension name for consistent file naming
+  EXTENSION_NAME: remify
+
+jobs:
+  build-and-package:
+    name: Build and Package Extension
+    runs-on: ubuntu-latest
+    
+    outputs:
+      # Output the version for use in release job
+      version: ${{ steps.get-version.outputs.version }}
+      vsix-path: ${{ steps.package.outputs.vsix-path }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Fetch all history for proper version detection
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: |
+          echo "📦 Installing dependencies..."
+          npm ci
+      
+      - name: Run type checking
+        run: |
+          echo "🔍 Running TypeScript type checking..."
+          npm run check-types
+      
+      - name: Run linting
+        run: |
+          echo "✨ Running ESLint..."
+          npm run lint
+      
+      - name: Compile extension
+        run: |
+          echo "🔨 Compiling extension..."
+          npm run package
+      
+      - name: Get version from package.json
+        id: get-version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "📋 Extension version: $VERSION"
+      
+      - name: Package extension
+        id: package
+        run: |
+          echo "📦 Packaging extension as VSIX..."
+          
+          # Install vsce if not already available
+          npx @vscode/vsce --version
+          
+          # Package the extension
+          npx @vscode/vsce package --out ${{ env.EXTENSION_NAME }}-${{ steps.get-version.outputs.version }}.vsix
+          
+          # Set output for file path
+          VSIX_PATH="${{ env.EXTENSION_NAME }}-${{ steps.get-version.outputs.version }}.vsix"
+          echo "vsix-path=$VSIX_PATH" >> $GITHUB_OUTPUT
+          echo "📦 VSIX created: $VSIX_PATH"
+          
+          # Verify the file was created
+          if [ -f "$VSIX_PATH" ]; then
+            echo "✅ VSIX file created successfully"
+            ls -lh "$VSIX_PATH"
+          else
+            echo "❌ VSIX file not found!"
+            exit 1
+          fi
+      
+      - name: Upload VSIX as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.EXTENSION_NAME }}-vsix
+          path: ${{ steps.package.outputs.vsix-path }}
+          retention-days: 30
+        
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            dist/
+            out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: build-and-package
+    
+    # Only run on tag pushes or manual dispatch with create_release=true
+    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && github.event.inputs.create_release == 'true')
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.EXTENSION_NAME }}-vsix
+          path: ./artifacts
+      
+      - name: Get release information
+        id: release-info
+        run: |
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            # Extract tag name for releases
+            TAG_NAME=${GITHUB_REF#refs/tags/}
+            echo "tag-name=$TAG_NAME" >> $GITHUB_OUTPUT
+            echo "release-name=$TAG_NAME" >> $GITHUB_OUTPUT
+          else
+            # For manual dispatch, use version from package.json
+            VERSION="v${{ needs.build-and-package.outputs.version }}"
+            echo "tag-name=$VERSION" >> $GITHUB_OUTPUT
+            echo "release-name=$VERSION" >> $GITHUB_OUTPUT
+          fi
+          
+          # Generate release notes from recent commits
+          echo "📝 Generating release notes..."
+          
+          # Get commits since last tag (or all if no previous tags)
+          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          
+          if [ -n "$LAST_TAG" ] && [ "$LAST_TAG" != "${{ steps.release-info.outputs.tag-name }}" ]; then
+            COMMITS=$(git log --pretty=format:"- %s (%h)" $LAST_TAG..HEAD)
+          else
+            COMMITS=$(git log --pretty=format:"- %s (%h)" -10)  # Last 10 commits if no previous tag
+          fi
+          
+          # Prepare release notes
+          cat > release-notes.md << EOF
+          ## What's Changed
+          
+          $COMMITS
+          
+          ## Installation
+          
+          1. Download the \`${{ env.EXTENSION_NAME }}-${{ needs.build-and-package.outputs.version }}.vsix\` file
+          2. In VS Code, go to Extensions view (Ctrl+Shift+X)
+          3. Click the "..." menu and select "Install from VSIX..."
+          4. Select the downloaded .vsix file
+          
+          ## Features
+          
+          - Automatic rem conversion suggestions for px values
+          - Support for CSS, SCSS, LESS, and other style files
+          - Configurable base pixel size and precision
+          - Hover information and code completion
+          
+          **Full Changelog**: https://github.com/${{ github.repository }}/compare/$LAST_TAG...${{ steps.release-info.outputs.tag-name }}
+          EOF
+          
+          echo "release-notes-file=release-notes.md" >> $GITHUB_OUTPUT
+      
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release-info.outputs.tag-name }}
+          name: ${{ steps.release-info.outputs.release-name }}
+          body_path: ${{ steps.release-info.outputs.release-notes-file }}
+          draft: false
+          prerelease: ${{ contains(steps.release-info.outputs.tag-name, 'alpha') || contains(steps.release-info.outputs.tag-name, 'beta') || contains(steps.release-info.outputs.tag-name, 'rc') }}
+          files: |
+            ./artifacts/${{ needs.build-and-package.outputs.vsix-path }}
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Release Summary
+        run: |
+          echo "🎉 Release created successfully!"
+          echo "📦 Extension: ${{ env.EXTENSION_NAME }}"
+          echo "🏷️  Version: ${{ needs.build-and-package.outputs.version }}"
+          echo "📎 VSIX: ${{ needs.build-and-package.outputs.vsix-path }}"
+          echo "🔗 Release URL: https://github.com/${{ github.repository }}/releases/tag/${{ steps.release-info.outputs.tag-name }}"
+
+  validate-vsix:
+    name: Validate VSIX Package
+    runs-on: ubuntu-latest
+    needs: build-and-package
+    
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+      
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.EXTENSION_NAME }}-vsix
+          path: ./artifacts
+      
+      - name: Install vsce for validation
+        run: npm install -g @vscode/vsce
+      
+      - name: Validate VSIX package
+        run: |
+          echo "🔍 Validating VSIX package..."
+          cd artifacts
+          VSIX_FILE="${{ needs.build-and-package.outputs.vsix-path }}"
+          
+          # Check if file exists
+          if [ ! -f "$VSIX_FILE" ]; then
+            echo "❌ VSIX file not found: $VSIX_FILE"
+            exit 1
+          fi
+          
+          # Show file info
+          echo "📋 VSIX file information:"
+          ls -lh "$VSIX_FILE"
+          
+          # Validate with vsce
+          echo "🔧 Running vsce validation..."
+          vsce ls "$VSIX_FILE"
+          
+          echo "✅ VSIX validation completed successfully!"
