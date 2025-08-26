@@ -1,0 +1,76 @@
+{
+  "name": "px-to-rem-converter",
+  "displayName": "PX to REM Converter",
+  "description": "Convert px values to rem with ghost text suggestions and batch conversion",
+  "version": "1.0.0",
+  "publisher": "kobalt42z",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other",
+    "Snippets"
+  ],
+  "keywords": [
+    "px",
+    "rem",
+    "css",
+    "conversion",
+    "responsive"
+  ],
+  "activationEvents": [
+    "onLanguage:css",
+    "onLanguage:scss",
+    "onLanguage:sass",
+    "onLanguage:less",
+    "onLanguage:stylus",
+    "onLanguage:html",
+    "onLanguage:vue",
+    "onLanguage:svelte",
+    "onLanguage:jsx",
+    "onLanguage:tsx"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "px-to-rem.convertEntirePage",
+        "title": "Convert entire page (px to rem)"
+      }
+    ],
+    "configuration": {
+      "title": "PX to REM Converter",
+      "properties": {
+        "pxToRem.baseSize": {
+          "type": "number",
+          "default": 16,
+          "description": "Base font size in pixels for rem calculations",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "pxToRem.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable/disable px to rem ghost text suggestions"
+        },
+        "pxToRem.decimalPlaces": {
+          "type": "number",
+          "default": 3,
+          "description": "Number of decimal places in rem values",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "16.x",
+    "@types/vscode": "^1.74.0",
+    "typescript": "^4.9.4"
+  }
+}
