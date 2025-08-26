@@ -12,3 +12,10 @@ vsc-extension-quickstart.md
 **/*.map
 **/*.ts
 **/.vscode-test.*
+test-styles.*
+advanced-test.css
+demo.css
+x.scss
+.github/**
+package-lock.json
+CI-CD.md
