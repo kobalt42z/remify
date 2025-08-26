@@ -1,87 +1,85 @@
-# PX to REM Converter
+# Remify - Px to Rem Converter
 
-A VS Code extension that provides intelligent px to rem conversion with ghost text suggestions and batch conversion capabilities.
+Remify is a VS Code extension that automatically suggests rem conversions for px values in CSS, SCSS, LESS, and other style files. It provides intelligent code completion to help you write responsive CSS with rem units.
 
 ## Features
 
-### 🌟 Ghost Text Suggestions
-- Automatically shows rem equivalent when typing px values
-- Real-time conversion as you type (e.g., `538px` → `33.625rem //px-to-rem`)
-- Non-intrusive ghost text that doesn't interfere with your workflow
+- 🚀 **Automatic Suggestions**: Get rem conversion suggestions as you type px values
+- 🎯 **Multi-language Support**: Works with CSS, SCSS, LESS, Stylus, and inline styles
+- ⚙️ **Configurable**: Customize base pixel size and decimal precision
+- 🔄 **Smart Conversion**: Automatically calculates rem values based on your base size
+- 💡 **Hover Information**: Hover over px values to see their rem equivalents
+- 🎨 **Common Values**: Suggests frequently used px/rem conversions
 
-### ⚙️ Configurable Settings
-- **Base Size**: Set your base font size (default: 16px)
-- **Decimal Places**: Control precision of rem values (default: 3)
-- **Enable/Disable**: Toggle ghost text suggestions on/off
+## How to Use
 
-### 🔄 Batch Conversion
-- **Convert Entire Page** command via `Ctrl+Shift+P`
-- Converts all px values in the current document to rem
-- Shows conversion summary
+1. Open any CSS, SCSS, LESS, or style file
+2. Type a pixel value (e.g., `16px`)
+3. See automatic suggestions for rem conversion
+4. Select the suggestion to replace px with rem
 
-## Supported File Types
+### Example
 
-- CSS, SCSS, SASS, LESS, Stylus
-- HTML, Vue, Svelte
-- JSX, TSX (for CSS-in-JS)
+When you type `16px`, Remify will suggest:
+- `Convert to 1rem` (assuming 16px base size)
+- Additional common conversions
 
-## Installation
+## Configuration
 
-1. Open VS Code
-2. Go to Extensions (`Ctrl+Shift+X`)
-3. Search for "PX to REM Converter"
-4. Click Install
+Access settings via `File > Preferences > Settings` and search for "Remify":
 
-## Usage
+- **Base Pixel Size** (`remify.basePixelSize`): Set your base font size (default: 16px)
+- **Precision** (`remify.precision`): Number of decimal places for rem values (default: 3)
+- **Enabled** (`remify.enabled`): Enable/disable Remify suggestions (default: true)
 
-### Ghost Text Suggestions
-Simply type any px value (e.g., `16px`, `24.5px`) and see the rem equivalent appear as ghost text.
+Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
 
-### Convert Entire Page
-1. Open a file with px values
-2. Press `Ctrl+Shift+P` to open command palette
-3. Type "Convert entire page" and select the command
-4. All px values in the file will be converted to rem
+For example:
 
-### Configuration
-Access settings via:
-- `File > Preferences > Settings`
-- Search for "PX to REM"
+This extension contributes the following settings:
 
-Available settings:
-- `pxToRem.baseSize`: Base font size in pixels (default: 16)
-- `pxToRem.enabled`: Enable/disable ghost text suggestions (default: true)
-- `pxToRem.decimalPlaces`: Number of decimal places in rem values (default: 3)
-
-## Examples
-
-With default base size of 16px:
-- `16px` → `1rem`
-- `24px` → `1.5rem`
-- `538px` → `33.625rem`
-- `8.5px` → `0.531rem`
-
-## Requirements
-
-- VS Code 1.74.0 or higher
+* `myExtension.enable`: Enable/disable this extension.
+* `myExtension.thing`: Set to `blah` to do something.
 
 ## Known Issues
 
-None at this time. Please report issues on the GitHub repository.
+Calling out known issues can help limit users opening duplicate issues against your extension.
 
 ## Release Notes
 
+Users appreciate release notes as you update your extension.
+
 ### 1.0.0
-- Initial release
-- Ghost text suggestions for px to rem conversion
-- Configurable base size and decimal places
-- Convert entire page command
-- Support for multiple file types
 
-## Contributing
+Initial release of ...
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+### 1.0.1
 
-## License
+Fixed issue #.
 
-MIT License - see LICENSE file for details.
+### 1.1.0
+
+Added features X, Y, and Z.
+
+---
+
+## Following extension guidelines
+
+Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
+
+* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
+
+## Working with Markdown
+
+You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
+
+* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
+* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
+* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
+
+## For more information
+
+* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
+* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
+
+**Enjoy!**

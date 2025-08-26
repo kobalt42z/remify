@@ -1,0 +1,60 @@
+// Test SCSS file for Remify extension
+
+$base-font-size: 16px;
+$large-font-size: 24px;
+$small-font-size: 12px;
+
+.navbar {
+  height: 64px;
+  padding: 0 20px;
+  
+  .logo {
+    width: 120px;
+    height: 32px;
+  }
+  
+  .menu-item {
+    padding: 8px 16px;
+    margin: 0 4px;
+    font-size: 14px;
+    
+    &:hover {
+      border-radius: 6px;
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+  }
+}
+
+.card {
+  width: 300px;
+  padding: 24px;
+  margin: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  .card-header {
+    font-size: 18px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  
+  .card-content {
+    font-size: 14px;
+    line-height: 20px;
+    color: #666;
+  }
+}
+
+// Media queries with px values
+@media (min-width: 768px) {
+  .container {
+    max-width: 1200px;
+    padding: 0 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding: 0 48px;
+  }
+}

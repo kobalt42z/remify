@@ -1,76 +1,82 @@
 {
-  "name": "px-to-rem-converter",
-  "displayName": "PX to REM Converter",
-  "description": "Convert px values to rem with ghost text suggestions and batch conversion",
-  "version": "1.0.0",
-  "publisher": "kobalt42z",
+  "name": "remify",
+  "displayName": "Remify - Px to Rem Converter",
+  "description": "Automatically suggests rem conversions for px values in CSS, SCSS, and LESS files",
+  "version": "0.0.1",
   "engines": {
-    "vscode": "^1.74.0"
+    "vscode": "^1.103.0"
   },
   "categories": [
-    "Other",
+    "Formatters",
     "Snippets"
-  ],
-  "keywords": [
-    "px",
-    "rem",
-    "css",
-    "conversion",
-    "responsive"
   ],
   "activationEvents": [
     "onLanguage:css",
     "onLanguage:scss",
-    "onLanguage:sass",
     "onLanguage:less",
-    "onLanguage:stylus",
-    "onLanguage:html",
-    "onLanguage:vue",
-    "onLanguage:svelte",
-    "onLanguage:jsx",
-    "onLanguage:tsx"
+    "onLanguage:stylus"
   ],
-  "main": "./out/extension.js",
+  "main": "./dist/extension.js",
   "contributes": {
-    "commands": [
-      {
-        "command": "px-to-rem.convertEntirePage",
-        "title": "Convert entire page (px to rem)"
-      }
-    ],
     "configuration": {
-      "title": "PX to REM Converter",
+      "type": "object",
+      "title": "Remify Configuration",
       "properties": {
-        "pxToRem.baseSize": {
+        "remify.basePixelSize": {
           "type": "number",
           "default": 16,
-          "description": "Base font size in pixels for rem calculations",
-          "minimum": 1,
-          "maximum": 100
+          "description": "Base pixel size for rem conversion (default: 16px = 1rem)"
         },
-        "pxToRem.enabled": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable/disable px to rem ghost text suggestions"
-        },
-        "pxToRem.decimalPlaces": {
+        "remify.precision": {
           "type": "number",
           "default": 3,
-          "description": "Number of decimal places in rem values",
-          "minimum": 0,
-          "maximum": 10
+          "description": "Number of decimal places for rem values"
+        },
+        "remify.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable/disable Remify suggestions"
         }
       }
-    }
+    },
+    "commands": [
+      {
+        "command": "remify.toggle",
+        "title": "Toggle Remify On/Off",
+        "category": "Remify"
+      },
+      {
+        "command": "remify.setBasePixelSize",
+        "title": "Set Base Pixel Size",
+        "category": "Remify"
+      }
+    ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/node": "16.x",
-    "@types/vscode": "^1.74.0",
-    "typescript": "^4.9.4"
+    "@types/vscode": "^1.103.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@typescript-eslint/eslint-plugin": "^8.39.0",
+    "@typescript-eslint/parser": "^8.39.0",
+    "eslint": "^9.32.0",
+    "esbuild": "^0.25.8",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.9.2",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2"
   }
 }

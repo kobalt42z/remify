@@ -1,0 +1,114 @@
+/* Remify Extension Demo - Before and After */
+
+/* ========================================= */
+/* BEFORE: Using pixel values               */
+/* ========================================= */
+
+.container-before {
+  width: 320px;              /* Fixed pixel width */
+  max-width: 1200px;         /* Fixed max-width */
+  padding: 16px 24px;        /* Fixed padding */
+  margin: 32px auto;         /* Fixed margin */
+  font-size: 18px;           /* Fixed font size */
+  line-height: 24px;         /* Fixed line height */
+  border-radius: 8px;        /* Fixed border radius */
+}
+
+.card-before {
+  width: 300px;              /* Not responsive */
+  height: 200px;             /* Fixed height */
+  padding: 20px;             /* Fixed padding */
+  margin: 16px;              /* Fixed margin */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.button-before {
+  padding: 12px 24px;        /* Fixed padding */
+  font-size: 16px;           /* Fixed font size */
+  border-radius: 4px;        /* Fixed border radius */
+  margin: 8px;               /* Fixed margin */
+}
+
+/* ========================================= */
+/* AFTER: Using rem values (with Remify!)   */
+/* ========================================= */
+
+.container-after {
+  width: 20rem;              /* 320px ÷ 16 = 20rem - Responsive! */
+  max-width: 75rem;          /* 1200px ÷ 16 = 75rem - Scales with font size */
+  padding: 1rem 1.5rem;      /* 16px/24px → 1rem/1.5rem - Proportional */
+  margin: 2rem auto;         /* 32px ÷ 16 = 2rem - Scales with root font */
+  font-size: 1.125rem;       /* 18px ÷ 16 = 1.125rem - Accessible */
+  line-height: 1.5rem;       /* 24px ÷ 16 = 1.5rem - Proportional line height */
+  border-radius: 0.5rem;     /* 8px ÷ 16 = 0.5rem - Consistent rounding */
+}
+
+.card-after {
+  width: 18.75rem;           /* 300px ÷ 16 = 18.75rem - Responsive width */
+  height: 12.5rem;           /* 200px ÷ 16 = 12.5rem - Proportional height */
+  padding: 1.25rem;          /* 20px ÷ 16 = 1.25rem - Consistent spacing */
+  margin: 1rem;              /* 16px ÷ 16 = 1rem - Uniform margins */
+  box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.1); /* Responsive shadow */
+}
+
+.button-after {
+  padding: 0.75rem 1.5rem;   /* 12px/24px → 0.75rem/1.5rem - Proportional */
+  font-size: 1rem;           /* 16px ÷ 16 = 1rem - Base font size */
+  border-radius: 0.25rem;    /* 4px ÷ 16 = 0.25rem - Subtle rounding */
+  margin: 0.5rem;            /* 8px ÷ 16 = 0.5rem - Consistent spacing */
+}
+
+/* ========================================= */
+/* COMPARISON: Same visual result,          */
+/* but rem version is more accessible       */
+/* and responsive to user preferences!      */
+/* ========================================= */
+
+/* Demo: User increases browser font size from 16px to 20px */
+/* 
+  PIXEL VERSION: Stays the same size (not accessible)
+  - .container-before stays 320px wide
+  - .button-before stays 16px font
+
+  REM VERSION: Scales proportionally (accessible!)
+  - .container-after becomes 400px wide (20rem × 20px)
+  - .button-after becomes 20px font (1rem × 20px)
+*/
+
+/* ========================================= */
+/* How to use Remify:                       */
+/* ========================================= */
+
+.remify-demo {
+  /* 1. Type a pixel value: */
+  width: 24px;               /* ← Type "24px" and see Remify suggest "1.5rem" */
+  
+  /* 2. Accept the suggestion with Tab or Enter */
+  height: 1.5rem;            /* ← Converted from 24px! */
+  
+  /* 3. Hover over any px value to see its rem equivalent */
+  padding: 16px;             /* ← Hover to see "1rem" */
+  
+  /* 4. Common conversions Remify knows: */
+  margin: 0.5rem;            /* 8px */
+  font-size: 0.875rem;       /* 14px */
+  line-height: 1.25rem;      /* 20px */
+  border-radius: 0.25rem;    /* 4px */
+}
+
+/* ========================================= */
+/* Settings you can customize:              */
+/* ========================================= */
+
+/*
+  remify.basePixelSize: 16    (default)
+  - Change if your design uses a different base
+  - 18px base → 36px becomes 2rem instead of 2.25rem
+
+  remify.precision: 3         (default)
+  - Number of decimal places
+  - 18px with precision 2 → 1.13rem (instead of 1.125rem)
+
+  remify.enabled: true        (default)
+  - Turn the extension on/off
+*/
